@@ -1,5 +1,6 @@
 ---
 import BaseLayout from './BaseLayout.astro'
+import Icon from '../components/Icon.astro'
 import { formatDate } from '../data/profile'
 import 'katex/dist/katex.min.css'
 
@@ -12,14 +13,24 @@ interface Props {
 
 const { title, description, pubDate, tags } = Astro.props
 ---
-<BaseLayout title={title} description={description}>
-  <article class="reading prose prose-slate dark:prose-invert">
-    <header class="not-prose">
-      <a class="more" href="/blog/">← All posts</a>
+
+<BaseLayout title={`${title} — Kisan Thapa`} description={description}>
+  <article class="reading">
+    <header>
+      <a class="more" href="/blog/"><Icon name="arrow" /> All posts</a>
       <h1>{title}</h1>
-      <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
-      <p class="metadata">{tags.join(' · ')}</p>
+      <div class="post-info">
+        <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+        {tags.length > 0 && <span>{tags.join(' · ')}</span>}
+      </div>
     </header>
-    <slot />
+
+    <div class="prose prose-slate dark:prose-invert">
+      <slot />
+    </div>
+
+    <footer>
+      <a class="more" href="/blog/"><Icon name="arrow" /> All posts</a>
+    </footer>
   </article>
 </BaseLayout>

@@ -6,24 +6,79 @@ import Icon from './Icon.astro'
 interface Props {
   limit?: number
 }
+
 const { limit } = Astro.props
 const Heading = limit ? 'h3' : 'h2'
 const posts = (await getCollection('blog', ({ data }) => !data.draft))
   .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
   .slice(0, limit)
 ---
-<ul>
+
+<ul class:list={{ archive: !limit }}>
   {posts.map(({ id, data }) => (
     <li>
-      <a class="entry" href={`/blog/${id}/`}>
-        <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>
+      <a class={limit ? 'entry' : 'post-link'} href={`/blog/${id}/`}>
+        <div class="post-info">
+          <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>
+          {!limit && data.tags.length > 0 && <span>{data.tags.join(' · ')}</span>}
+        </div>
         <div>
           <Heading>{data.title}</Heading>
           <p>{data.description}</p>
-          <div class="metadata">{data.tags.join(' · ')}</div>
         </div>
-        <Icon name="arrow" />
+        <Icon name="arrow" size={limit ? 18 : 22} />
       </a>
     </li>
   ))}
 </ul>
+
+<style>
+  .archive li {
+    border-top: 1px solid var(--line);
+  }
+
+  .post-link {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .4rem 1.5rem;
+    padding-block: 1.6rem;
+  }
+
+  .post-link .post-info {
+    grid-column: 1 / -1;
+  }
+
+  .post-link h2 {
+    font-size: clamp(1.25rem, 3vw, 1.55rem);
+    line-height: 1.25;
+    letter-spacing: -.02em;
+    text-wrap: balance;
+  }
+
+  .post-link p {
+    margin-top: .4rem;
+    max-width: 68ch;
+    text-wrap: pretty;
+  }
+
+  .post-link :global(svg) {
+    margin-top: .25rem;
+    color: var(--accent);
+  }
+
+  .post-link:is(:hover, :focus-visible) h2 {
+    color: var(--accent);
+  }
+
+  @media (max-width: 580px) {
+    .post-link {
+      gap: .35rem .5rem;
+      padding-block: 1.2rem;
+    }
+
+    .post-link :global(svg) {
+      width: 18px;
+      margin-top: .12rem;
+    }
+  }
+</style>
