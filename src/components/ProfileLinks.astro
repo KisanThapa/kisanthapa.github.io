@@ -1,0 +1,15 @@
+---
+import { cv, email, resume, profiles } from '../data/profile'
+
+const links = [
+  { name: 'CV', href: cv },
+  { name: 'Résumé', href: resume },
+  ...profiles,
+]
+---
+<div class="actions">
+  <a href={`mailto:${email}`}>{email}</a>
+  {links.map(({ name, href }) => (
+    <a href={href} target="_blank" rel="noopener noreferrer">{name}</a>
+  ))}
+</div>

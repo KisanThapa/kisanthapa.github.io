@@ -1,0 +1,73 @@
+---
+import Icon from './Icon.astro'
+
+interface Props {
+  compact?: boolean
+}
+
+const { compact = false } = Astro.props
+const Heading = compact ? 'h3' : 'h2'
+const organization = 'https://github.com/PathwayAndDataAnalysis'
+const aggregate = `${organization}/z-aggregate`
+const kale = `${organization}/KALE-Cell-Activity-Inference-Landscape`
+const projects = [
+  {
+    id: 'z-aggregate',
+    name: 'z-aggregate',
+    summary: 'Estimate transcription factor activity from single-cell RNA data.',
+    description: 'This Python tool combines standardized expression values for target genes into an activity score for each transcription factor in each cell. It uses prior information about whether the factor activates or represses each target.',
+    tech: ['Python', 'AnnData'],
+    links: [
+      ['GitHub', aggregate],
+      ['Quick start', `${aggregate}#quick-start`],
+      ['Reproduction guide', `${aggregate}/tree/main/reproduce`],
+    ],
+  },
+  {
+    id: 'kale',
+    name: 'KALE',
+    fullName: 'KALE · Cell Activity Inference Landscape',
+    summary: 'Explore inferred transcription factor activity across cells in a two-dimensional layout.',
+    description: 'KALE uses z-aggregate to infer transcription factor activity from single-cell expression data and a regulatory network. View the scores on an existing cell layout or generate a new layout in the app.',
+    tech: ['Python', 'Flask', 'Tailwind CSS'],
+    links: [
+      ['GitHub', kale],
+      ['Setup', `${kale}#setup`],
+      ['Workflow', `${kale}#basic-workflow`],
+    ],
+  },
+  {
+    id: 'causalpath',
+    name: 'CausalPath Webserver',
+    summary: 'Explore molecular interactions that could explain changes in omics profiles.',
+    description: 'Run CausalPath on molecular profiles or open an example network. Use the Newt graph editor to examine which interactions in pathway databases could explain the observed changes.',
+    tech: ['Java', 'JavaScript', 'Cytoscape.js'],
+    links: [
+      ['Web app', 'https://causalpath.cs.umb.edu/'],
+      ['GitHub', `${organization}/causalpath-newt-webserver`],
+      ['Input guide', `${organization}/causalpath/blob/master/wiki/InputFormat.md`],
+      ['Method paper', 'https://doi.org/10.1016/j.patter.2021.100257'],
+    ],
+  },
+]
+---
+<div class:list={['projects', { compact }]}>
+  {projects.map((project) => (
+    <article id={project.id}>
+      <Heading>
+        {compact
+          ? <a href={`/projects/#${project.id}`}>{project.name}</a>
+          : (project.fullName ?? project.name)}
+      </Heading>
+      <p>{compact ? project.summary : project.description}</p>
+      {!compact && <p class="byline">{project.tech.join(' · ')}</p>}
+      <div class="link-row">
+        {project.links.slice(0, compact ? 2 : undefined).map(([label, href]) => (
+          <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`${project.name} ${label}`}>
+            {label} <Icon name="external" size={13} />
+          </a>
+        ))}
+      </div>
+    </article>
+  ))}
+</div>

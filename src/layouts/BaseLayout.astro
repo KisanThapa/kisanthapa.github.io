@@ -1,170 +1,121 @@
 ---
-import "katex/dist/katex.min.css";
-import "../styles/global.css";
+import Icon from '../components/Icon.astro'
+import { profiles } from '../data/profile'
+import '../styles/global.css'
 
 interface Props {
-	title: string;
-	description?: string;
+  title: string
+  description: string
 }
 
-const { title, description = "Personal portfolio and blog" } = Astro.props;
-const currentPath = Astro.url.pathname;
+const { title, description } = Astro.props
+const navigation = [
+  ['Home', '/'],
+  ['Publications', '/publications/'],
+  ['Projects', '/projects/'],
+  ['Blog', '/blog/'],
+  ['About', '/about/'],
+]
+const path = Astro.url.pathname.replace(/\/?$/, '/')
+
+function currentPage(href: string) {
+  if (path === href) return 'page'
+  if (href !== '/' && path.startsWith(href)) return 'location'
+}
 ---
 
 <!doctype html>
-<html lang='en'>
-	<head>
-		<meta charset='UTF-8' />
-		<meta name='viewport' content='width=device-width' />
-		<meta name='description' content={description} />
-		<title>{title}</title>
-		<link rel='icon' href='/favicon.svg' />
-		<!-- Prevent flash of wrong theme: runs synchronously before first paint -->
-		<script is:inline>
-			(function () {
-				const saved = localStorage.getItem("theme");
-				const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-				if (saved === "dark" || (!saved && prefersDark)) {
-					document.documentElement.classList.add("dark");
-				}
-			})();
-		</script>
-	</head>
-	<body
-		class='bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 antialiased transition-colors duration-200'
-	>
-		<div class='mx-auto max-w-3xl px-6'>
-			<header
-				class='flex items-center justify-between py-8 border-b border-slate-200 dark:border-zinc-800'
-			>
-				<a
-					href='/'
-					class='font-semibold tracking-tight text-slate-900 dark:text-zinc-100 hover:text-slate-500 dark:hover:text-zinc-400 transition-colors'
-				>
-					Kisan Thapa
-				</a>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" href="/network.svg" />
+    <script is:inline>
+      const root = document.documentElement
+      const systemDark = matchMedia('(prefers-color-scheme: dark)').matches
+      let dark = systemDark
+      try {
+        const theme = localStorage.getItem('theme')
+        if (theme) dark = theme === 'dark'
+      } catch {
+        // Use the system theme if browser storage is disabled.
+      }
+      root.classList.toggle('dark', dark)
+      root.classList.add('js')
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="masthead">
+      <div class="wrap topbar">
+        <a class="brand" href="/">Kisan Thapa</a>
+        <nav id="navigation" aria-label="Main">
+          {navigation.map(([label, href]) => (
+            <a href={href} aria-current={currentPage(href)}>
+              {label}
+            </a>
+          ))}
+        </nav>
+        <button class="round" id="theme-toggle" aria-label="Dark mode">
+          <Icon name="moon" size={20} />
+          <Icon name="sun" size={20} />
+        </button>
+        <button class="round" id="menu" aria-label="Menu" aria-controls="navigation" aria-expanded="false">
+          <Icon name="menu" size={22} />
+          <Icon name="close" size={22} />
+        </button>
+      </div>
+    </header>
 
-				<div class='flex items-center gap-5'>
-					<nav class='flex gap-5 text-sm text-slate-600 dark:text-zinc-400'>
-						<a
-							href='/publications'
-							class:list={[
-								"hover:text-slate-900 dark:hover:text-zinc-100 transition-colors",
-								currentPath.startsWith("/publications") &&
-									"text-slate-900 dark:text-zinc-100 font-medium",
-							]}
-						>
-							Publications
-						</a>
-						<a
-							href='/projects'
-							class:list={[
-								"hover:text-slate-900 dark:hover:text-zinc-100 transition-colors",
-								currentPath.startsWith("/projects") &&
-									"text-slate-900 dark:text-zinc-100 font-medium",
-							]}
-						>
-							Projects
-						</a>
-						<a
-							href='/blog'
-							class:list={[
-								"hover:text-slate-900 dark:hover:text-zinc-100 transition-colors",
-								currentPath.startsWith("/blog") && "text-slate-900 dark:text-zinc-100 font-medium",
-							]}
-						>
-							Blog
-						</a>
-						<a
-							href='/about'
-							class:list={[
-								"hover:text-slate-900 dark:hover:text-zinc-100 transition-colors",
-								(currentPath === "/about" || currentPath === "/about/") &&
-									"text-slate-900 dark:text-zinc-100 font-medium",
-							]}
-						>
-							About
-						</a>
-					</nav>
+    <main id="main" class="wrap">
+      <slot />
+    </main>
 
-					<!-- Dark / light toggle -->
-					<button
-						id='theme-toggle'
-						aria-label='Toggle dark mode'
-						class='text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 transition-colors'
-					>
-						<!-- Moon icon — visible in light mode -->
-						<svg
-							class='block dark:hidden w-[1.1rem] h-[1.1rem]'
-							viewBox='0 0 24 24'
-							fill='none'
-							stroke='currentColor'
-							stroke-width='2'
-							stroke-linecap='round'
-							stroke-linejoin='round'
-						>
-							<path d='M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z'></path>
-						</svg>
-						<!-- Sun icon — visible in dark mode -->
-						<svg
-							class='hidden dark:block w-[1.1rem] h-[1.1rem]'
-							viewBox='0 0 24 24'
-							fill='none'
-							stroke='currentColor'
-							stroke-width='2'
-							stroke-linecap='round'
-							stroke-linejoin='round'
-						>
-							<circle cx='12' cy='12' r='5'></circle>
-							<line x1='12' y1='1' x2='12' y2='3'></line>
-							<line x1='12' y1='21' x2='12' y2='23'></line>
-							<line x1='4.22' y1='4.22' x2='5.64' y2='5.64'></line>
-							<line x1='18.36' y1='18.36' x2='19.78' y2='19.78'></line>
-							<line x1='1' y1='12' x2='3' y2='12'></line>
-							<line x1='21' y1='12' x2='23' y2='12'></line>
-							<line x1='4.22' y1='19.78' x2='5.64' y2='18.36'></line>
-							<line x1='18.36' y1='5.64' x2='19.78' y2='4.22'></line>
-						</svg>
-					</button>
-				</div>
-			</header>
+    <footer class="wrap footer">
+      <span>© Kisan Thapa</span>
+      <div>
+        {profiles.map(({ name, href }) => (
+          <a href={href} target="_blank" rel="noopener noreferrer">{name}</a>
+        ))}
+      </div>
+    </footer>
 
-			<main class='py-12'>
-				<slot />
-			</main>
+    <script>
+      const theme = document.querySelector<HTMLButtonElement>('#theme-toggle')!
+      const html = document.documentElement
+      theme.setAttribute('aria-pressed', String(html.classList.contains('dark')))
+      theme.addEventListener('click', () => {
+        const dark = html.classList.toggle('dark')
+        theme.setAttribute('aria-pressed', String(dark))
+        try {
+          localStorage.setItem('theme', dark ? 'dark' : 'light')
+        } catch {
+          // The button still works for this page without storage.
+        }
+      })
 
-			<footer
-				class='py-8 border-t border-slate-200 dark:border-zinc-800 text-sm text-slate-500 dark:text-zinc-500 flex justify-between items-center'
-			>
-				<span>© Kisan Thapa</span>
-				<div class='flex gap-5'>
-					<a
-						href='https://github.com/KisanThapa'
-						target='_blank'
-						rel='noopener noreferrer'
-						class='hover:text-slate-900 dark:hover:text-zinc-100 transition-colors'>GitHub</a
-					>
-					<a
-						href='https://www.linkedin.com/in/kisanthapa/'
-						target='_blank'
-						rel='noopener noreferrer'
-						class='hover:text-slate-900 dark:hover:text-zinc-100 transition-colors'>LinkedIn</a
-					>
-					<a
-						href='https://scholar.google.com/citations?user=4Qs3ndUAAAAJ&hl=en'
-						target='_blank'
-						rel='noopener noreferrer'
-						class='hover:text-slate-900 dark:hover:text-zinc-100 transition-colors'>Scholar</a
-					>
-				</div>
-			</footer>
-		</div>
+      const menu = document.querySelector<HTMLButtonElement>('#menu')!
+      const nav = document.querySelector('nav')!
+      function setOpen(open: boolean) {
+        menu.setAttribute('aria-expanded', String(open))
+        nav.classList.toggle('open', open)
+      }
 
-		<script is:inline>
-			document.getElementById("theme-toggle").addEventListener("click", function () {
-				const isDark = document.documentElement.classList.toggle("dark");
-				localStorage.setItem("theme", isDark ? "dark" : "light");
-			});
-		</script>
-	</body>
+      menu.addEventListener('click', () => {
+        const opening = !nav.classList.contains('open')
+        setOpen(opening)
+        if (opening) nav.querySelector('a')?.focus()
+      })
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && nav.classList.contains('open')) {
+          setOpen(false)
+          menu.focus()
+        }
+      })
+    </script>
+  </body>
 </html>

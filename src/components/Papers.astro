@@ -1,0 +1,95 @@
+---
+import { publications, type Paper } from '../data/publications'
+import { toBibTeX } from '../data/bibtex'
+import Icon from './Icon.astro'
+
+interface Props {
+  selected?: boolean
+}
+
+const { selected = false } = Astro.props
+const Heading = selected ? 'h3' : 'h2'
+const papers = publications.filter(paper => !selected || paper.highlight)
+
+function paperLinks(paper: Paper) {
+  if (paper.type === 'Preprint') {
+    return [
+      { label: 'Abstract', href: `https://arxiv.org/abs/${paper.eprint}` },
+      { label: 'PDF', href: `https://arxiv.org/pdf/${paper.eprint}` },
+    ]
+  }
+
+  const links = [{ label: 'DOI', href: `https://doi.org/${paper.doi}` }]
+  if (paper.type === 'Journal' && paper.fullText) {
+    links.push({ label: 'Full text', href: paper.fullText })
+  }
+  return links
+}
+
+function shortByline(authors: string[]) {
+  if (authors.length <= 6) return authors
+
+  const byline: string[] = []
+  authors.forEach((author, index) => {
+    if (index === 0 || index === authors.length - 1 || author === 'Kisan Thapa') {
+      byline.push(author)
+    } else if (byline.at(-1) !== '…') {
+      byline.push('…')
+    }
+  })
+  return byline
+}
+---
+<ul class="papers">
+  {papers.map(paper => {
+    const links = paperLinks(paper)
+    const title = paper.type === 'Preprint' ? paper.shortTitle ?? paper.title : paper.title
+    const identifier = paper.type === 'Preprint' ? paper.eprint : paper.doi
+    const search = [paper.title, ...paper.authors, paper.venue, paper.year, identifier].join(' ')
+    const bibtex = selected ? '' : toBibTeX(paper)
+
+    return (
+      <li class="paper" id={paper.key} data-type={paper.type} data-search={selected ? undefined : search}>
+        <div class="paper-label">
+          <span class="paper-year">{paper.year}</span>
+          {!selected && <span class="paper-type">{paper.type}</span>}
+        </div>
+        <div>
+          <Heading class="paper-title">
+            <a href={links[0].href} target="_blank" rel="noopener noreferrer">{title}</a>
+          </Heading>
+          <p class="byline">
+            {shortByline(paper.authors).map((author, i) => [
+              i > 0 ? ', ' : '',
+              author === 'Kisan Thapa' ? <strong>{author}</strong> : author,
+            ])}
+          </p>
+          <div class="citation">
+            <em>{paper.venue}</em>
+            <div class="link-row">
+              {links.map(({ label, href }) => (
+                <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`${label} for ${title}`}>
+                  {label} <Icon name="external" size={13} />
+                </a>
+              ))}
+            </div>
+          </div>
+          {paper.highlight && <p class="highlight">{paper.highlight}</p>}
+          {!selected && (
+            <details class="bibtex">
+              <summary aria-label={`BibTeX for ${title}`}>BibTeX</summary>
+              <div class="link-row">
+                <button type="button">Copy BibTeX</button>
+                <a href={`data:text/plain;charset=utf-8,${encodeURIComponent(bibtex)}`} download={`${paper.key}.bib`}>
+                  Download .bib
+                </a>
+                <span role="status"></span>
+              </div>
+              <pre>{bibtex}</pre>
+            </details>
+          )}
+        </div>
+      </li>
+    )
+  })}
+</ul>
