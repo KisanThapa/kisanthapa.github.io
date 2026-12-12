@@ -148,15 +148,12 @@ const badgeStyle: Record<string, string> = {
                 </p>
 
                 <p class="mt-1.5 text-xs text-slate-500 dark:text-zinc-500">
-                  {paper.authors.map((author, i) => (
-                    <>
-                      {author === 'Kisan Thapa'
-                        ? <strong class="text-slate-700 dark:text-zinc-200 font-semibold">{author}</strong>
-                        : <span>{author}</span>
-                      }
-                      {i < paper.authors.length - 1 && <span>,{' '}</span>}
-                    </>
-                  ))}
+                  {paper.authors.map((author, i) => [
+                    i > 0 ? ', ' : '',
+                    author === 'Kisan Thapa'
+                      ? <strong class="text-slate-700 dark:text-zinc-200 font-semibold">{author}</strong>
+                      : author,
+                  ])}
                 </p>
 
                 <p class="mt-1 text-xs italic text-slate-400 dark:text-zinc-600">{paper.venue}</p>
