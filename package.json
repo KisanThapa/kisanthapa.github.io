@@ -23,7 +23,7 @@
     "tailwindcss": "^4.3.5"
   },
   "overrides": {
-    "css-what@^7": "^8.1.0",
+    "css-what": "^8.1.0",
     "katex": "$katex",
     "postcss-selector-parser@6.0.10": "^6.1.6"
   }
